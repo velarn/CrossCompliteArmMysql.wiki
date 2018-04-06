@@ -1,8 +1,15 @@
-# 交叉编译mysql至天嵌E9-V3
+---
+title: 交叉编译mysql至天嵌E9-V3
+date: 2018-04-06 14:23:25
+tags:
+---
 
-# 交叉编译mysql 
+
 # 一、编译前准备
-主要参考：
+
+
+## 主要参考：
+
 [https://blog.csdn.net/fhyocean/article/details/74960005](https://blog.csdn.net/fhyocean/article/details/74960005)
 
 
@@ -17,7 +24,9 @@
 
 **注意：5.7.21版本mysql对应的boost版本是1.59.0** 
 
+
 # 二、编译PC版本mysql
+
 ## 2.1 解压源码至mysql-5.7.21-pc并编译 
 ### 在mysql-5.7.21-pc目录下执行： 
 `
@@ -85,6 +94,7 @@ cmake没有错误的情况下，执行make -j4开始编译。
 
 # 三、编译arm版本mysql
 
+
 ## 3.1 交叉编译ncurses
 `
 ./configure --prefix=/home/velarn/work/ncurses/build --host=arm-linux-gnueabihf CC=arm-linux-gnueabihf-gcc CXX=arm-linux-gnueabihf-g++  
@@ -128,7 +138,8 @@ cmake . -LH -DCMAKE_INSTALL_PREFIX=/usr/local/arm/mysql -DMYSQL_DATADIR=/usr/loc
 
 ### 第一类：ncurses文件的头文件包含路径问题
 #### 出现错误：
-` In file included from /home/velarn/work/mysql/mysql-5.7.21-arm/mysql-5.7.21/cmd-line-utils/libedit/terminal.c:60:0:
+` 
+In file included from /home/velarn/work/mysql/mysql-5.7.21-arm/mysql-5.7.21/cmd-line-utils/libedit/terminal.c:60:0:
 /home/velarn/work/ncurses/build/include/ncurses/curses.h:60:33: fatal error: ncurses/ncurses_dll.h: No such file or directory
 compilation terminated.
 cmd-line-utils/libedit/CMakeFiles/edit.dir/build.make:602: recipe for target 'cmd-line-utils/libedit/CMakeFiles/edit.dir/terminal.c.o' failed
@@ -136,7 +147,8 @@ make[2]: *** [cmd-line-utils/libedit/CMakeFiles/edit.dir/terminal.c.o] Error 1
 CMakeFiles/Makefile2:457: recipe for target 'cmd-line-utils/libedit/CMakeFiles/edit.dir/all' failed
 make[1]: *** [cmd-line-utils/libedit/CMakeFiles/edit.dir/all] Error 2
 Makefile:162: recipe for target 'all' failed
-make: *** [all] Error 2 `
+make: *** [all] Error 2 
+`
 
 解决方法：
 把/home/velarn/work/ncurses/build//include/ncurses/curses.h头文件的第60行 `#include <nucrses/ncursed_dll.h>`
@@ -150,22 +162,27 @@ make: *** [all] Error 2 `
 ----
 ### 第二类：用于测试的文件不能执行
 make时，错误表现为：
- ` ./comp_err: 1: ./comp_err: Syntax error: word unexpected (expecting ")")
+ 
+` 
+ ./comp_err: 1: ./comp_err: Syntax error: word unexpected (expecting ")")
 extra/CMakeFiles/GenError.dir/build.make:63: recipe for target 'include/mysqld_error.h' failed
 make[2]: *** [include/mysqld_error.h] Error 2
 CMakeFiles/Makefile2:6410: recipe for target 'extra/CMakeFiles/GenError.dir/all' failed
 make[1]: *** [extra/CMakeFiles/GenError.dir/all] Error 2
 Makefile:162: recipe for target 'all' failed
-make: *** [all] Error 2 `
+make: *** [all] Error 2 
+`
 
-` ./libmysql_api_test: 1: ./libmysql_api_test: Syntax error: word unexpected (expecting ")")
+` 
+./libmysql_api_test: 1: ./libmysql_api_test: Syntax error: word unexpected (expecting ")")
 libmysql/CMakeFiles/libmysql_api_test.dir/build.make:95: recipe for target 'libmysql/libmysql_api_test' failed
 make[2]: *** [libmysql/libmysql_api_test] Error 2
 make[2]: *** Deleting file 'libmysql/libmysql_api_test'
 CMakeFiles/Makefile2:1431: recipe for target 'libmysql/CMakeFiles/libmysql_api_test.dir/all' failed
 make[1]: *** [libmysql/CMakeFiles/libmysql_api_test.dir/all] Error 2
 Makefile:162: recipe for target 'all' failed
-make: *** [all] Error 2 `
+make: *** [all] Error 2 
+`
 
 以及**comp_sql、gen_lex_hash、gen_lex_token、protoc**四个文件。
 
@@ -198,7 +215,6 @@ $ cp libmysql/libmysql_api_test /home/velarn/work/mysql/mysql-5.7.21-arm/mysql-5
 
 # 四、部署到目标arm板
 
-
 ## 4.1 拷贝文件：
 
 1. 将/usr/local下的arm目录打包压缩并上传至目标机器的/usr/local/中并解压.
@@ -206,7 +222,8 @@ $ cp libmysql/libmysql_api_test /home/velarn/work/mysql/mysql-5.7.21-arm/mysql-5
 
 ## 执行：（注意目录）
 `
-./mysqld --user=root --basedir=/usr/local/arm/mysql --datadir=/usr/local/arm/mysql/data --initialize `
+./mysqld --user=root --basedir=/usr/local/arm/mysql --datadir=/usr/local/arm/mysql/data --initialize 
+`
 以初始化mysql环境。
 
 显示信息：
@@ -232,7 +249,7 @@ $ cp libmysql/libmysql_api_test /home/velarn/work/mysql/mysql-5.7.21-arm/mysql-5
 至此可以在终端执行 ps -aux | grep mysql 来查看mysql的pid。
 
 ----
-以下未完结：
+## 以下未完结：
 网上诸多教程中，是通过执行./support-files/mysql.server start来启动mysql，但是会出现大名鼎鼎的**The server quit without updating PID file**错误。
 
 例如，执行：./support-files/mysql.server start
@@ -245,14 +262,18 @@ Starting MySQL.Logging to '/usr/local/arm/mysql/data/Embedsky.err'.
 
 我在执行./mysqld --user=root &成功的前提下，修改support_files文件中的mysql.server
 将开始的basedir=和datadir=修改为：
-`basedir=/usr/local/arm/mysql
-datadir=/usr/local/arm/mysql/data`
+`
+basedir=/usr/local/arm/mysql
+datadir=/usr/local/arm/mysql/data
+`
 后，执行./support-files/mysql.server start 运行成功。。。
 
 具体之问题下次再分析吧。
 
 **至此arm版的mysql移植完成。**
+
 ----
+
 # 五、一些其他的问题
 
 ## 5.1 登陆mysql：
@@ -289,6 +310,9 @@ mysql>
 
 ## 5.3添加软连接
 ln -s /usr/local/arm/mysql/bin/mysql /usr/bin 
+
 ln -s /usr/local/arm/mysql/bin/mysqldump /usr/bin 
+
 ln -s /usr/local/arm/mysql/bin/mysqladmin /usr/bin 
+
 ln -s /usr/local/arm/mysql/lib/libmysqlclient.so.20 /lib 
